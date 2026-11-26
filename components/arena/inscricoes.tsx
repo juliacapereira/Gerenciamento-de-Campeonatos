@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, Trash2, Users } from 'lucide-react'
 import { request } from './api'
+import { TeamComparison } from './comparativo-times'
 import { useAdmin } from '@/hooks/use-admin'
 
 type Team = { id_time: number; id_esporte?: number | null; nome: string; cidade?: string | null }
@@ -263,6 +264,7 @@ export function EntriesSection({ championshipId, sportId, sport }: { championshi
           )}
         </div>
       )}
+      {!loading && !loadError && <TeamComparison teams={entries} />}
     </section>
   )
 }

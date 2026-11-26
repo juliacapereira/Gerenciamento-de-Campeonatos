@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { request } from './api'
 
-type Statistics = {
+export type Statistics = {
   partidas: number
   vitorias: number
   empates: number
