@@ -5,7 +5,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, IdCard, Pencil, Plus, Search, Trash2, Users } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, IdCard, Pencil, Plus, Scale, Search, Trash2, Users } from 'lucide-react'
 import { Footer, Header } from './arena-home'
 import { request } from './api'
 import { Avatar, PositionChips } from './shared'
@@ -157,17 +157,27 @@ export function PlayerList() {
           </p>
         </div>
 
-        {isAdmin && (
+        <div className="flex flex-wrap gap-3">
           <Link
-            className="arena-primary"
-            href="/jogadores/novo"
+            className="arena-secondary"
+            href="/jogadores/comparar"
           >
-            <Plus className="size-4" />
-            Cadastrar jogador
+            <Scale className="size-4" />
+            Comparar jogadores
           </Link>
-        )}
-      </div>
 
+          {isAdmin && (
+            <Link
+              className="arena-primary"
+              href="/jogadores/novo"
+            >
+              <Plus className="size-4" />
+              Cadastrar jogador
+            </Link>
+          )}
+        </div>
+      </div>
+      
       <div className="relative mb-7 max-w-xl">
         <Search className="absolute left-3 top-3.5 size-4 text-[#7d8378]" />
 
