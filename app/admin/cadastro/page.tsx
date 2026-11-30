@@ -165,7 +165,7 @@ export default function CadastroAdministrador() {
           </div>
 
           {/* ÍCONES PROFISSIONAIS */}
-          <div className="relative z-10 grid grid-cols-3 gap-4 border-t border-white/15 pt-8">
+          <div className="relative z-10 flex flex-wrap gap-x-6 gap-y-5 border-t border-white/15 pt-8">
             <div>
               <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/10">
                 <Trophy size={21} className="text-[#D5F36A]" />

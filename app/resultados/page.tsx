@@ -330,22 +330,22 @@ function Resultados() {
           <>
             {/* PLACAR */}
             <section className="mt-6 rounded-2xl bg-[#103323] p-6 text-white">
-              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-[#D5F36A]">
-                <span>{NOMES_STATUS[partida.status] ?? partida.status}</span>
-                <span className="text-white/60">
+              <div className="flex flex-col gap-1 text-xs font-bold uppercase tracking-widest text-[#D5F36A] sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <span className="shrink-0">{NOMES_STATUS[partida.status] ?? partida.status}</span>
+                <span className="text-white/60 sm:text-right">
                   {dataHora(partida.data_hora)}
                   {partida.local ? ` · ${partida.local}` : ""}
                 </span>
               </div>
 
-              <div className="mt-5 grid grid-cols-[1fr_auto_1fr] items-center gap-4 text-center">
-                <span className="text-lg font-bold">{partida.time_a}</span>
-                <span className="text-5xl font-black tabular-nums">
+              <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 text-center sm:gap-4">
+                <span className="text-sm font-bold leading-snug sm:text-lg">{partida.time_a}</span>
+                <span className="text-4xl font-black tabular-nums sm:text-5xl">
                   {placar.resultado?.placar_time_a ?? placar.placar_acumulado.time_a}
-                  <span className="mx-3 text-white/40">x</span>
+                  <span className="mx-2 text-white/40 sm:mx-3">x</span>
                   {placar.resultado?.placar_time_b ?? placar.placar_acumulado.time_b}
                 </span>
-                <span className="text-lg font-bold">{partida.time_b}</span>
+                <span className="text-sm font-bold leading-snug sm:text-lg">{partida.time_b}</span>
               </div>
 
               <p className="mt-4 text-center text-xs text-white/60">
@@ -460,10 +460,10 @@ function Resultados() {
                   <ul className="mt-2 divide-y divide-[#E8EAE3]">
                     {placar.pontuacoes.map((p) => (
                       <li key={p.id_pontuacao} className="flex items-center gap-3 py-2.5 text-sm">
-                        <span className="w-10 font-bold tabular-nums text-[#86A535]">
+                        <span className="w-10 shrink-0 font-bold tabular-nums text-[#86A535]">
                           {p.minuto !== null ? `${p.minuto}'` : "–"}
                         </span>
-                        <span className="flex-1">
+                        <span className="min-w-0 flex-1">
                           {p.time}
                           {p.jogador && <span className="text-[#526d32]"> · {p.jogador}</span>}
                           {p.quantidade > 1 && <span className="text-[#718075]"> (+{p.quantidade})</span>}
@@ -472,7 +472,7 @@ function Resultados() {
                           <button
                             type="button"
                             onClick={() => removerGol(p)}
-                            className="text-xs font-semibold text-red-600 hover:underline"
+                            className="shrink-0 text-xs font-semibold text-red-600 hover:underline"
                           >
                             Remover
                           </button>
@@ -496,9 +496,13 @@ function Resultados() {
                   <p className="mt-4 text-sm text-[#718075]">A partida está cancelada ou adiada.</p>
                 ) : (
                   <form onSubmit={registrarFinal} className="mt-4 space-y-3">
-                    <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-3">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:gap-3">
                       <div>
-                        <label htmlFor="final-a" className="mb-1 block truncate text-sm font-bold">
+                        <label
+                          htmlFor="final-a"
+                          title={partida.time_a}
+                          className="mb-1 line-clamp-2 text-sm font-bold leading-snug"
+                        >
                           {partida.time_a}
                         </label>
                         <input
@@ -512,7 +516,11 @@ function Resultados() {
                       </div>
                       <span className="pb-3 font-bold text-[#A0AAA0]">x</span>
                       <div>
-                        <label htmlFor="final-b" className="mb-1 block truncate text-sm font-bold">
+                        <label
+                          htmlFor="final-b"
+                          title={partida.time_b}
+                          className="mb-1 line-clamp-2 text-sm font-bold leading-snug"
+                        >
                           {partida.time_b}
                         </label>
                         <input

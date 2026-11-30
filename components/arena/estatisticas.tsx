@@ -130,17 +130,17 @@ export function PlayerStats({ id }: { id: string }) {
             </p>
           ) : (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[480px] text-left text-sm">
+              <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
                   <tr className="border-b border-[#e5e7dd] text-xs text-[#7d8378]">
-                    <th className="py-2 pr-3 font-semibold">Campeonato</th>
-                    <th className="px-2 py-2 text-center font-semibold">Gols/pts</th>
-                    <th className="px-2 py-2 text-center font-semibold">Partidas</th>
-                    <th className="px-2 py-2 text-center font-semibold">
+                    <th className="py-2 pr-2 font-semibold sm:pr-3">Campeonato</th>
+                    <th className="px-1.5 py-2 text-center font-semibold sm:px-2">Gols/pts</th>
+                    <th className="px-1.5 py-2 text-center font-semibold sm:px-2">Partidas</th>
+                    <th className="px-1.5 py-2 text-center font-semibold sm:px-2">
                       <span className="sr-only">Cartões amarelos</span>
                       <Cartao cor="amarelo" />
                     </th>
-                    <th className="px-2 py-2 text-center font-semibold">
+                    <th className="px-1.5 py-2 text-center font-semibold sm:px-2">
                       <span className="sr-only">Cartões vermelhos</span>
                       <Cartao cor="vermelho" />
                     </th>
@@ -149,7 +149,7 @@ export function PlayerStats({ id }: { id: string }) {
                 <tbody className="divide-y divide-[#eef0e8]">
                   {dados.campeonatos.map(c => (
                     <tr key={c.id_campeonato}>
-                      <td className="py-3 pr-3">
+                      <td className="py-3 pr-2 sm:pr-3">
                         <Link
                           href={`/campeonatos/${c.id_campeonato}`}
                           className="font-semibold hover:text-[#789339]"
@@ -161,10 +161,10 @@ export function PlayerStats({ id }: { id: string }) {
                           {c.corrigido && ' · inclui correção da organização'}
                         </p>
                       </td>
-                      <td className="px-2 py-3 text-center font-bold tabular-nums">{c.total.gols}</td>
-                      <td className="px-2 py-3 text-center tabular-nums">{c.total.partidas}</td>
-                      <td className="px-2 py-3 text-center tabular-nums">{c.total.cartoes_amarelos}</td>
-                      <td className="px-2 py-3 text-center tabular-nums">{c.total.cartoes_vermelhos}</td>
+                      <td className="px-1.5 py-3 text-center font-bold tabular-nums sm:px-2">{c.total.gols}</td>
+                      <td className="px-1.5 py-3 text-center tabular-nums sm:px-2">{c.total.partidas}</td>
+                      <td className="px-1.5 py-3 text-center tabular-nums sm:px-2">{c.total.cartoes_amarelos}</td>
+                      <td className="px-1.5 py-3 text-center tabular-nums sm:px-2">{c.total.cartoes_vermelhos}</td>
                     </tr>
                   ))}
                 </tbody>

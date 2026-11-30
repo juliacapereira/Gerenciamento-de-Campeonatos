@@ -184,3 +184,60 @@ body { margin: 0; background: #fbfbf8; color: #21372b; font-family: Arial, Helve
 .arena-empty { border: 1px dashed #d5dcc8; border-radius: 16px; background: #f5f7ef; padding: 48px 24px; text-align: center; }
 .arena-dialog { position: fixed; inset: 0; margin: auto; width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; border: 1px solid #e5e7dd; border-radius: 16px; background: #fff; color: #21372b; box-shadow: 0 24px 70px #19382b33; }
 .arena-dialog::backdrop { background: #10271bb3; backdrop-filter: blur(3px); }
+
+/* ============================================================
+   US30 - ACESSO MULTIDISPOSITIVO
+   Regras gerais para o site não quebrar em celulares e tablets.
+   ============================================================ */
+
+@layer base {
+  /* Palavras muito longas (nomes, e-mails, endereços) quebram linha
+     em vez de empurrar a tela para o lado. */
+  body {
+    overflow-wrap: break-word;
+  }
+
+  /* Itens de grade podem encolher até a largura da coluna.
+     Sem isso, um conteúdo largo (tabela, nome longo, texto com
+     "truncate") estica a coluna e cria rolagem lateral no celular.
+     Classes min-w-* do Tailwind continuam valendo, porque têm
+     prioridade sobre esta camada. */
+  .grid > * {
+    min-width: 0;
+  }
+
+  /* Contêineres com rolagem própria (ex.: tabelas) seguram dentro
+     deles os elementos posicionados, como os textos "sr-only" para
+     leitores de tela, que senão alargam a página inteira. */
+  .overflow-x-auto,
+  .overflow-auto {
+    position: relative;
+  }
+}
+
+/* Celulares e tablets com tela de toque */
+@media (max-width: 767px) and (pointer: coarse) {
+  /* Campos com letra de 16px ou mais: o iPhone deixa de dar zoom
+     automático na página ao tocar em um campo. */
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* Até notebooks: a margem lateral da página fica pequena, então o círculo
+   decorativo do painel de busca da página inicial (que sai 40px para a
+   direita) passaria da borda da tela e criaria rolagem lateral. */
+@media (max-width: 1199px) {
+  .search-panel::before {
+    right: 0;
+  }
+}
+
+/* Celulares */
+@media (max-width: 639px) {
+  /* Tabelas largas rolam com o dedo dentro do cartão, sem arrastar a página. */
+  .overflow-x-auto {
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}

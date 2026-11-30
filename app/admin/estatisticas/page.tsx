@@ -60,12 +60,16 @@ export default function EstatisticasAdminPage() {
 function EstatisticasAdmin() {
   const [jogadores, setJogadores] = useState<Jogador[]>([]);
   const [idJogador, setIdJogador] = useState("");
+  // Só mexe na URL depois de ler o ?jogador= dela (no modo de desenvolvimento o
+  // React roda os efeitos duas vezes e apagaria o parâmetro antes da leitura)
+  const [urlLida, setUrlLida] = useState(false);
   const [dados, setDados] = useState<Estatisticas | null>(null);
   const [erro, setErro] = useState("");
 
   useEffect(() => {
     // Permite abrir direto um jogador: /admin/estatisticas?jogador=5
     setIdJogador(new URLSearchParams(window.location.search).get("jogador") ?? "");
+    setUrlLida(true);
 
     api<Jogador[]>("/jogadores")
       .then(setJogadores)
@@ -84,13 +88,14 @@ function EstatisticasAdmin() {
   }
 
   useEffect(() => {
+    if (!urlLida) return;
     carregar(idJogador);
     window.history.replaceState(
       null,
       "",
       idJogador ? `/admin/estatisticas?jogador=${idJogador}` : "/admin/estatisticas"
     );
-  }, [idJogador]);
+  }, [idJogador, urlLida]);
 
   return (
     <main className="min-h-screen bg-[#FAFAF7] text-[#173629]">
