@@ -8,6 +8,13 @@ export function registerRankingRoutes(app, pool) {
       return res.status(400).json({ erro: 'Identificador inválido.' });
     }
 
+    if (req.query?.posicao !== undefined && typeof req.query.posicao !== 'string') {
+      return res.status(400).json({ erro: 'Posição inválida.' });
+    }
+
+    const position = req.query?.posicao?.trim();
+    const hasPosition = Boolean(position) && position.toLocaleUpperCase('pt-BR') !== 'TODAS';
+
     try {
       const [championships] = await pool.execute(
         'SELECT id_campeonato FROM campeonato WHERE id_campeonato = ?',
@@ -36,9 +43,10 @@ export function registerRankingRoutes(app, pool) {
           AND el.ativo = TRUE
         WHERE p.id_campeonato = ?
           AND pt.id_jogador IS NOT NULL
+          ${hasPosition ? "AND FIND_IN_SET(?, REPLACE(COALESCE(el.posicao, j.posicao), ', ', ',')) > 0" : ''}
         GROUP BY j.id_jogador, j.nome, el.posicao, j.posicao, t.id_time, t.nome
         ORDER BY total_pontos DESC, jogador_nome ASC, time_nome ASC`,
-        [req.params.id]
+        hasPosition ? [req.params.id, position] : [req.params.id]
       );
 
       res.set('Cache-Control', 'no-store');

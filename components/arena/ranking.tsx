@@ -16,21 +16,56 @@ type RankingEntry = {
 
 type Props = {
   championshipId: string
+  sport: string
 }
 
-export function RankingSection({ championshipId }: Props) {
+export function RankingSection({ championshipId, sport }: Props) {
   const [ranking, setRanking] = useState<RankingEntry[]>([])
+  const [positions, setPositions] = useState<string[]>([])
+  const [selectedPosition, setSelectedPosition] = useState('TODAS')
   const [loading, setLoading] = useState(true)
+  const [loadingPositions, setLoadingPositions] = useState(true)
   const [error, setError] = useState('')
+  const [positionsError, setPositionsError] = useState('')
   const [attempt, setAttempt] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    setLoadingPositions(true)
+    setPositionsError('')
+
+    request<Record<string, string[]>>('posicoes').then(positionsBySport => {
+      if (active) {
+        const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+        const sportName = Object.keys(positionsBySport).find(name => normalize(name) === normalize(sport))
+        setPositions(sportName ? positionsBySport[sportName] : [])
+      }
+    }).catch(err => {
+      if (active) {
+        setPositionsError(err instanceof Error ? err.message : 'Não foi possível carregar as posições.')
+      }
+    }).finally(() => {
+      if (active) setLoadingPositions(false)
+    })
+
+    return () => { active = false }
+  }, [sport])
+
+  useEffect(() => {
+    setSelectedPosition('TODAS')
+  }, [championshipId, sport])
 
   useEffect(() => {
     let active = true
     setLoading(true)
     setError('')
 
+    const query = selectedPosition === 'TODAS'
+      ? ''
+      : `?posicao=${encodeURIComponent(selectedPosition)}`
+
     request<RankingEntry[]>(
-      `campeonatos/${encodeURIComponent(championshipId)}/ranking`
+      `campeonatos/${encodeURIComponent(championshipId)}/ranking${query}`
     ).then(data => {
       if (active) setRanking(data)
     }).catch(err => {
@@ -42,7 +77,7 @@ export function RankingSection({ championshipId }: Props) {
     })
 
     return () => { active = false }
-  }, [championshipId, attempt])
+  }, [championshipId, selectedPosition, attempt])
 
   return (
     <section className="mt-6 rounded-2xl border border-[#e5e7dd] bg-white p-6 sm:p-8">
@@ -58,6 +93,24 @@ export function RankingSection({ championshipId }: Props) {
         </div>
         <Trophy className="size-8 text-[#789339]" aria-hidden="true" />
       </div>
+
+      <label className="mt-5 block max-w-sm text-sm font-semibold text-[#19382b]">
+        Filtrar por posição em campo
+        <select
+          className="arena-input mt-2"
+          value={selectedPosition}
+          onChange={event => setSelectedPosition(event.target.value)}
+          disabled={loadingPositions || Boolean(positionsError)}
+        >
+          <option value="TODAS">Todas as posições</option>
+          {positions.map(position => (
+            <option key={position} value={position}>{position}</option>
+          ))}
+        </select>
+      </label>
+      {positionsError && (
+        <p className="mt-2 text-sm text-red-800" role="alert">{positionsError}</p>
+      )}
 
       {loading ? (
         <p className="arena-empty mt-6" role="status">Carregando ranking...</p>
@@ -75,9 +128,13 @@ export function RankingSection({ championshipId }: Props) {
       ) : ranking.length === 0 ? (
         <div className="arena-empty mt-6">
           <Award className="mx-auto mb-4 size-9 text-[#829c38]" aria-hidden="true" />
-          <h3 className="font-display text-xl font-bold">Nenhum ponto registrado</h3>
+          <h3 className="font-display text-xl font-bold">
+            {selectedPosition === 'TODAS' ? 'Nenhum ponto registrado' : 'Nenhum jogador pontuou nesta posição'}
+          </h3>
           <p className="mt-2 text-sm text-[#7d8378]">
-            O ranking será exibido quando houver gols ou pontos associados a jogadores.
+            {selectedPosition === 'TODAS'
+              ? 'O ranking será exibido quando houver gols ou pontos associados a jogadores.'
+              : `O ranking de ${selectedPosition} será exibido quando houver gols ou pontos registrados nessa posição.`}
           </p>
         </div>
       ) : (

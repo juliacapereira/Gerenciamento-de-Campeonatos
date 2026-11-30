@@ -1633,7 +1633,7 @@ export function ManagementDetail({
           )}
 
           {championship && (
-            <RankingSection championshipId={id} />
+            <RankingSection championshipId={id} sport={entry.esporte} />
           )}
 
           {canManage && (

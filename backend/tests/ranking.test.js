@@ -52,6 +52,47 @@ test('ranking soma pontuações de jogador/time e ordena os resultados', async (
   assert.match(queries[1].sql, /ORDER BY total_pontos DESC, jogador_nome ASC/);
 });
 
+test('ranking filtra posição específica sem quebrar posições múltiplas ou o ranking geral', async () => {
+  const calls = [];
+  const pool = {
+    execute: async (sql, values) => {
+      calls.push({ sql, values });
+      return [sql.includes('FROM campeonato') ? [{ id_campeonato: 7 }] : []];
+    },
+  };
+  const invoke = async posicao => {
+    const res = response();
+    const req = { params: { id: '7' }, query: posicao === undefined ? {} : { posicao } };
+    await handler(pool)(req, res, error => { throw error; });
+    return res;
+  };
+
+  await invoke('Atacante');
+  assert.match(calls[1].sql, /FIND_IN_SET\(\?, REPLACE\(COALESCE\(el\.posicao, j\.posicao\), ', ', ','\)\) > 0/);
+  assert.deepEqual(calls[1].values, ['7', 'Atacante']);
+
+  calls.length = 0;
+  await invoke('TODAS');
+  assert.doesNotMatch(calls[1].sql, /FIND_IN_SET/);
+  assert.deepEqual(calls[1].values, ['7']);
+
+  calls.length = 0;
+  await invoke('  ');
+  assert.doesNotMatch(calls[1].sql, /FIND_IN_SET/);
+  assert.deepEqual(calls[1].values, ['7']);
+});
+
+test('ranking rejeita parâmetro de posição não textual', async () => {
+  const res = response();
+  await handler({})(
+    { params: { id: '7' }, query: { posicao: ['Atacante'] } },
+    res,
+    error => { throw error; }
+  );
+  assert.equal(res.statusCode, 400);
+  assert.deepEqual(res.body, { erro: 'Posição inválida.' });
+});
+
 test('falhas do banco são encaminhadas ao tratamento central', async () => {
   const error = new Error('falha');
   let received;
